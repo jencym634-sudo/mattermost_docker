@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15
+    container_name: mattermost-db
+    restart: always
+    environment:
+      POSTGRES_USER: mattermost
+      POSTGRES_PASSWORD: mattermost
+      POSTGRES_DB: mattermost_test
+    ports:
+      - "5440:5432"   # Host uses 5433 → No conflict
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  mattermost:
+    image: jencym/mattermost-custom-v1:latest
+    container_name: mattermost_blog
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8065:8065"
+    environment:
+      MM_SQLSETTINGS_DRIVERNAME: "postgres"
+      MM_SQLSETTINGS_DATASOURCE: "postgres://mattermost:mattermost@db:5432/mattermost_test?sslmode=disable&connect_timeout=10"
+
+volumes:
+  db_data:
+
